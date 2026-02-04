@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rubik's Cube Solver</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎲 Rubik's Cube Solver</h1>
+            <p class="subtitle">Scan your cube and watch it solve in 3D</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Scanning Section -->
+            <section id="scanning-section" class="active">
+                <div class="card">
+                    <h2>Scan Your Cube</h2>
+                    <div class="scan-progress">
+                        <div class="face-indicator" data-face="U">White (Top)</div>
+                        <div class="face-indicator" data-face="R">Red (Right)</div>
+                        <div class="face-indicator" data-face="F">Green (Front)</div>
+                        <div class="face-indicator" data-face="D">Yellow (Bottom)</div>
+                        <div class="face-indicator" data-face="L">Orange (Left)</div>
+                        <div class="face-indicator" data-face="B">Blue (Back)</div>
+                    </div>
+
+                    <div class="input-options">
+                        <button id="use-camera-btn" class="btn btn-primary">
+                            📷 Use Camera
+                        </button>
+                        <button id="upload-image-btn" class="btn btn-secondary">
+                            📁 Upload Image
+                        </button>
+                        <input type="file" id="file-input" accept="image/*" style="display: none;">
+                        <p style="margin-top: 10px; color: #666; font-style: italic;">
+                            Or use "Manual Coloring" button in the 3D view below to paint your cube!
+                        </p>
+                    </div>
+
+                    <div id="camera-container" class="hidden">
+                        <video id="video" autoplay playsinline></video>
+                        <canvas id="camera-canvas"></canvas>
+                        <div class="camera-overlay">
+                            <div class="grid-overlay"></div>
+                            <p class="instruction">Align the cube face with the grid</p>
+                        </div>
+                        <div class="camera-controls">
+                            <button id="capture-btn" class="btn btn-success">Capture Face</button>
+                            <button id="stop-camera-btn" class="btn btn-danger">Stop Camera</button>
+                        </div>
+                    </div>
+
+                    <div id="preview-container" class="hidden">
+                        <h3>Current Face Preview</h3>
+                        <canvas id="preview-canvas"></canvas>
+                        <div id="color-grid"></div>
+                        <div class="preview-controls">
+                            <button id="confirm-face-btn" class="btn btn-success">Confirm Face</button>
+                            <button id="retake-btn" class="btn btn-warning">Retake</button>
+                        </div>
+                    </div>
+
+                    <div id="scan-status" class="status-message"></div>
+                </div>
+            </section>
+
+            <!-- 3D Visualization Section -->
+            <section id="visualization-section">
+                <div class="card">
+                    <h2>3D Cube Visualization</h2>
+                    <div id="cube-container"></div>
+                    <div class="cube-controls">
+                        <button id="reset-view-btn" class="btn">Reset View</button>
+                        <button id="shuffle-btn" class="btn btn-primary">🔀 Shuffle</button>
+                        <button id="templates-btn" class="btn btn-secondary">📋 Templates</button>
+                        <button id="manual-color-btn" class="btn btn-warning">Manual Coloring</button>
+                        <button id="solve-manual-btn" class="btn btn-success hidden">Solve Cube</button>
+                        <label>
+                            <input type="checkbox" id="auto-rotate" checked> Auto Rotate
+                        </label>
+                    </div>
+                    <div id="templates-list" class="templates-panel hidden">
+                        <h4>Cube Templates</h4>
+                        <div class="template-buttons">
+                            <button class="btn btn-success" onclick="app.loadTemplate('solved')">✓ Solved</button>
+                            <button class="btn btn-primary" onclick="app.loadTemplate('scrambled')">🔀 Scrambled</button>
+                            <button class="btn btn-secondary" onclick="app.loadTemplate('checkerboard')">⬛ Checkerboard</button>
+                            <button class="btn btn-warning" onclick="app.loadTemplate('cross')">✚ Cross Pattern</button>
+                        </div>
+                        <button id="close-templates-btn" class="btn btn-secondary">Close</button>
+                    </div>
+                    <div id="color-picker" class="color-picker hidden">
+                        <p><strong>Click on cube face to color it:</strong></p>
+                        <div class="color-palette">
+                            <button class="color-btn" data-color="W" style="background: #FFFFFF; border: 2px solid #000;" title="White">W</button>
+                            <button class="color-btn" data-color="Y" style="background: #FFFF00; border: 2px solid #000;" title="Yellow">Y</button>
+                            <button class="color-btn active" data-color="R" style="background: #FF0000; border: 2px solid #000;" title="Red">R</button>
+                            <button class="color-btn" data-color="O" style="background: #FFA500; border: 2px solid #000;" title="Orange">O</button>
+                            <button class="color-btn" data-color="B" style="background: #0000FF; border: 2px solid #000;" title="Blue">B</button>
+                            <button class="color-btn" data-color="G" style="background: #00FF00; border: 2px solid #000;" title="Green">G</button>
+                        </div>
+                        <div class="save-load-controls">
+                            <button id="save-cube-btn" class="btn btn-primary">💾 Save Cube</button>
+                            <button id="load-cube-btn" class="btn btn-secondary">📂 Load Saved</button>
+                        </div>
+                    </div>
+                    <div id="saved-cubes-list" class="saved-cubes hidden">
+                        <h4>Saved Cubes</h4>
+                        <div id="saved-cubes-container"></div>
+                        <button id="close-saved-btn" class="btn btn-secondary">Close</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Solution Section -->
+            <section id="solution-section" class="hidden">
+                <div class="card">
+                    <h2>Solution Animation</h2>
+                    <div id="solution-container"></div>
+                    
+                    <div class="solution-info">
+                        <p id="move-counter">Move: <span id="current-move">0</span> / <span id="total-moves">0</span></p>
+                        <p id="current-instruction"></p>
+                    </div>
+
+                    <div class="playback-controls">
+                        <button id="step-back-btn" class="btn" title="Previous Move">⏮️</button>
+                        <button id="play-pause-btn" class="btn btn-primary" title="Play/Pause">▶️</button>
+                        <button id="step-forward-btn" class="btn" title="Next Move">⏭️</button>
+                        <button id="restart-btn" class="btn" title="Restart">🔄</button>
+                    </div>
+
+                    <div class="speed-control">
+                        <label for="speed-slider">Animation Speed:</label>
+                        <input type="range" id="speed-slider" min="0.5" max="3" step="0.5" value="1">
+                        <span id="speed-value">1x</span>
+                    </div>
+
+                    <button id="new-scan-btn" class="btn btn-secondary">Scan New Cube</button>
+                </div>
+            </section>
+        </div>
+
+        <!-- Error Modal -->
+        <div id="error-modal" class="modal hidden">
+            <div class="modal-content">
+                <h3>⚠️ Error</h3>
+                <p id="error-message"></p>
+                <button id="close-error-btn" class="btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js Library (local file) -->
+    <script src="three.min.js"></script>
+    <!-- OpenCV.js for computer vision -->
+    <script async src="https://docs.opencv.org/4.8.0/opencv.js"></script>
+    
+    <!-- Cube.js Library for Solving -->
+    <script src="cubejs.cube.js"></script>
+    <script src="cubejs.solve.js"></script>
+
+    <!-- Application Scripts -->
+    <script src="js/utils.js"></script>
+    <script src="js/colorDetection.js"></script>
+    <script src="js/cubeScanner.js"></script>
+    <script src="js/cube3D.js"></script>
+    <script src="js/rubikSolver.js"></script>
+    <script src="js/solutionAnimator.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

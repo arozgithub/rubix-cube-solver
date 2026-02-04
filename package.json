@@ -1,0 +1,27 @@
+{
+  "name": "rubiks-cube-solver",
+  "version": "1.0.0",
+  "description": "Web-based Rubik's Cube solver with computer vision scanning, 3D visualization, and animated solution playback",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "dev": "python -m http.server 8000"
+  },
+  "keywords": [
+    "rubiks-cube",
+    "cube-solver",
+    "computer-vision",
+    "opencv",
+    "threejs",
+    "3d-visualization",
+    "puzzle-solver"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {},
+  "repository": {
+    "type": "git",
+    "url": ""
+  }
+}
